@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pierre Atelier — Rénovation Luxe Paris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #f5f0e8;
+      --dark:       #1a1a1a;
+      --red:        #e8420a;
+      --gold:       #c9a96e;
+      --mid:        #6b6560;
+      --border-c:   rgba(26,26,26,0.12);
+      --border-d:   rgba(245,240,232,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    #cursor {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--red);
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .2s, height .2s, background .2s;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(232,66,10,.35);
+      position: fixed; top: 0; left: 0;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+    }
+    body.on-dark #cursor { mix-blend-mode: normal; background: var(--cream); }
+    body.on-dark #cursor-ring { border-color: rgba(245,240,232,.3); }
+    body.cursor-hover #cursor { width: 7px; height: 7px; }
+    body.cursor-hover #cursor-ring { width: 58px; height: 58px; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--red); }
+
+    /* ── TYPE ── */
+    .display {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+    }
+    .display-italic {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+    }
+    .label {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: .18em; text-transform: uppercase;
+    }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(36px);
+      transition: opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);
+    }
+    .reveal.in { opacity:1; transform:none; }
+    .d1 { transition-delay:.07s; }
+    .d2 { transition-delay:.14s; }
+    .d3 { transition-delay:.21s; }
+    .d4 { transition-delay:.28s; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 200;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 52px;
+      transition: padding .3s, background .4s, backdrop-filter .4s;
+    }
+    nav.scrolled {
+      padding: 16px 52px;
+      background: rgba(245,240,232,.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-c);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 18px;
+      letter-spacing: -.02em; color: var(--dark); text-decoration: none;
+    }
+    .nav-logo em { color: var(--red); font-style: normal; }
+    .nav-links { display:flex; gap:36px; list-style:none; }
+    .nav-links a {
+      font-size: 12px; font-weight: 500; letter-spacing:.12em; text-transform:uppercase;
+      color: var(--mid); text-decoration:none; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--dark); }
+    .nav-pill {
+      background: var(--red); color: #fff; text-decoration:none;
+      padding: 11px 28px; font-size: 12px; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      border-radius: 100px;
+      transition: background .25s, transform .25s, box-shadow .25s;
+    }
+    .nav-pill:hover { background: var(--dark); transform: scale(1.03); box-shadow: 0 8px 28px rgba(232,66,10,.3); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 1fr;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 0 52px 88px;
+      position: relative; z-index: 2;
+      background: var(--cream);
+    }
+
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 32px;
+    }
+    .hero-tag-dot { width:8px; height:8px; border-radius:50%; background:var(--red); flex-shrink:0; }
+    .hero-tag span { font-size:11px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--mid); }
+
+    .hero-h1 {
+      font-size: clamp(56px,5.5vw,86px);
+      margin-bottom: 36px;
+    }
+    .hero-h1 .line { display:block; overflow:hidden; }
+    .hero-h1 .line span { display:block; }
+    .word-red { color: var(--red); font-style:italic; }
+
+    .hero-desc {
+      font-size: 16px; font-weight: 300; line-height: 1.75;
+      color: var(--mid); max-width: 42ch; margin-bottom: 52px;
+    }
+
+    .hero-actions { display:flex; gap:20px; align-items:center; }
+    .btn-fill {
+      display:inline-flex; align-items:center; gap:12px;
+      background:var(--dark); color:var(--cream);
+      padding:16px 36px; font-size:13px; font-weight:600;
+      letter-spacing:.08em; text-transform:uppercase; text-decoration:none;
+      border-radius:2px;
+      transition:background .25s, transform .2s, box-shadow .25s;
+    }
+    .btn-fill:hover { background:var(--red); transform:scale(1.02); box-shadow:0 10px 32px rgba(232,66,10,.28); }
+    .btn-outline {
+      display:inline-flex; align-items:center; gap:10px;
+      border: 1.5px solid var(--border-c); color:var(--mid);
+      padding:15px 28px; font-size:13px; font-weight:500;
+      letter-spacing:.08em; text-transform:uppercase; text-decoration:none;
+      border-radius:2px;
+      transition: border-color .25s, color .25s;
+    }
+    .btn-outline:hover { border-color: var(--dark); color:var(--dark); }
+
+    /* Hero right = full photo */
+    .hero-right {
+      position: relative; overflow:hidden;
+    }
+    .hero-right img {
+      width:100%; height:100%; object-fit:cover; object-position:center;
+      transform: scale(1.06);
+      transition: transform 9s ease;
+    }
+    #hero:hover .hero-right img { transform:scale(1); }
+    .hero-right::before {
+      content:'';
+      position:absolute; inset:0; z-index:1;
+      background: linear-gradient(to right, var(--cream) 0%, transparent 20%);
+    }
+
+    /* Big background number */
+    .hero-bignum {
+      position:absolute; bottom:-40px; right:52px;
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:clamp(200px,22vw,340px);
+      line-height:1; letter-spacing:-.06em;
+      color:rgba(26,26,26,.04);
+      user-select:none; pointer-events:none; z-index:1;
+    }
+
+    /* Scroll indicator */
+    .hero-scroll {
+      position:absolute; bottom:36px; left:52px; z-index:3;
+      display:flex; align-items:center; gap:14px;
+    }
+    .scroll-line {
+      width:40px; height:1px; background:var(--border-c);
+      position:relative; overflow:hidden;
+    }
+    .scroll-line::after {
+      content:''; position:absolute; top:0; left:-100%;
+      width:100%; height:100%; background:var(--red);
+      animation: scrollline 2s ease-in-out infinite;
+    }
+    @keyframes scrollline { 0%{left:-100%} 50%{left:0} 100%{left:100%} }
+    .hero-scroll span { font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--mid); }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      background:var(--red); overflow:hidden; padding:18px 0;
+      border-top:none; border-bottom:none;
+    }
+    .marquee-track {
+      display:flex; width:max-content;
+      animation: marquee 28s linear infinite;
+      align-items:center;
+    }
+    .marquee-track span {
+      font-family:'Playfair Display',serif;
+      font-size:15px; font-weight:700; font-style:italic;
+      color:#fff; padding:0 40px; white-space:nowrap; letter-spacing:.02em;
+    }
+    .marquee-track .sep {
+      font-style:normal; font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:8px; letter-spacing:.2em; color:rgba(255,255,255,.5);
+      padding:0 4px;
+    }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ── NUMBERS ── */
+    #numbers {
+      background: var(--dark); padding:0;
+    }
+    .numbers-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+    }
+    .num-cell {
+      padding:72px 52px;
+      border-right:1px solid var(--border-d);
+      position:relative; overflow:hidden;
+    }
+    .num-cell:last-child { border-right:none; }
+    .num-bg {
+      position:absolute; top:-20px; left:0;
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:160px; line-height:1; letter-spacing:-.06em;
+      color:rgba(245,240,232,.03);
+      user-select:none; pointer-events:none;
+    }
+    .num-value {
+      font-family:'Playfair Display',serif; font-size:72px; font-weight:900;
+      letter-spacing:-.04em; line-height:1; color:var(--cream);
+      margin-bottom:12px; position:relative;
+    }
+    .num-value em { color:var(--red); font-style:normal; }
+    .num-label {
+      font-size:11px; font-weight:600; letter-spacing:.18em;
+      text-transform:uppercase; color:rgba(245,240,232,.4);
+    }
+
+    /* ── ABOUT ── */
+    #about { background:var(--cream); padding:140px 0; }
+    .about-wrap { max-width:1280px; margin:0 auto; padding:0 52px; }
+    .about-top {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:80px; align-items:end; margin-bottom:100px;
+    }
+    .tag-line {
+      display:flex; align-items:center; gap:12px; margin-bottom:28px;
+    }
+    .tag-line .bar { width:32px; height:2px; background:var(--red); }
+    .h2-display { font-size:clamp(42px,5vw,76px); }
+    .about-right p {
+      font-size:17px; font-weight:300; line-height:1.8;
+      color:var(--mid); max-width:46ch; margin-bottom:28px;
+    }
+    .about-right p strong { color:var(--dark); font-weight:600; }
+
+    .about-features {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:1px; background:var(--border-c);
+      border:1px solid var(--border-c);
+      margin-top:80px;
+    }
+    .feat {
+      background:var(--cream); padding:48px 36px 52px;
+      transition:background .3s;
+      position:relative; overflow:hidden;
+    }
+    .feat:hover { background:#eee8da; }
+    .feat-num {
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:80px; letter-spacing:-.06em; line-height:1;
+      color:rgba(26,26,26,.06); margin-bottom:28px;
+    }
+    .feat-icon {
+      width:40px; height:40px; background:var(--red);
+      border-radius:2px; margin-bottom:20px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .feat-icon svg { stroke:white; }
+    .feat-title { font-size:15px; font-weight:700; color:var(--dark); margin-bottom:10px; }
+    .feat-desc { font-size:13px; font-weight:300; color:var(--mid); line-height:1.65; }
+
+    /* ── SERVICES ── */
+    #services { background:var(--dark); padding:140px 0; }
+    .srv-wrap { max-width:1280px; margin:0 auto; padding:0 52px; }
+    .srv-head {
+      display:flex; justify-content:space-between; align-items:flex-end;
+      margin-bottom:72px;
+    }
+    .label-light { color:rgba(245,240,232,.4); }
+    .h2-light { color:var(--cream); }
+
+    .srv-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:1px; background:var(--border-d);
+    }
+    .srv-card {
+      background:var(--dark); padding:44px 40px 48px;
+      transition:background .3s; cursor:none;
+      position:relative; overflow:hidden;
+    }
+    .srv-card::before {
+      content:''; position:absolute; bottom:0; left:0; right:0;
+      height:0; background:var(--red);
+      transition: height .35s cubic-bezier(.16,1,.3,1);
+    }
+    .srv-card:hover::before { height:3px; }
+    .srv-card:hover { background:#222; }
+    .srv-idx {
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:48px; letter-spacing:-.04em; line-height:1;
+      color:rgba(245,240,232,.08); margin-bottom:28px;
+      transition:color .3s;
+    }
+    .srv-card:hover .srv-idx { color:rgba(232,66,10,.18); }
+    .srv-name { font-size:17px; font-weight:600; color:var(--cream); margin-bottom:12px; }
+    .srv-desc { font-size:13px; font-weight:300; color:rgba(245,240,232,.45); line-height:1.65; }
+    .srv-arrow {
+      margin-top:32px; display:inline-flex; align-items:center; gap:8px;
+      font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+      color:rgba(245,240,232,.25); transition:color .25s, gap .25s;
+    }
+    .srv-card:hover .srv-arrow { color:var(--red); gap:14px; }
+
+    /* ── PORTFOLIO ── */
+    #portfolio { background:var(--cream); padding:140px 0; }
+    .port-wrap { max-width:1280px; margin:0 auto; padding:0 52px; }
+    .port-head {
+      display:flex; justify-content:space-between; align-items:flex-end;
+      margin-bottom:72px;
+    }
+    .port-counter {
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:100px; letter-spacing:-.06em; line-height:1;
+      color:rgba(26,26,26,.06);
+    }
+
+    /* Bento grid */
+    .port-bento {
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      grid-template-rows:auto auto;
+      gap:16px;
+    }
+    .pcard { overflow:hidden; position:relative; cursor:none; }
+    .pcard-1 { grid-column:1/8; grid-row:1; }
+    .pcard-2 { grid-column:8/13; grid-row:1; }
+    .pcard-3 { grid-column:1/5; grid-row:2; }
+    .pcard-4 { grid-column:5/9; grid-row:2; }
+    .pcard-5 { grid-column:9/13; grid-row:2; }
+
+    .pcard-img {
+      width:100%; position:relative; overflow:hidden;
+      background:var(--dark);
+    }
+    .pcard-1 .pcard-img { aspect-ratio:16/9; }
+    .pcard-2 .pcard-img { aspect-ratio:4/5; }
+    .pcard-3 .pcard-img, .pcard-4 .pcard-img, .pcard-5 .pcard-img { aspect-ratio:4/3; }
+
+    .pcard-img img {
+      width:100%; height:100%; object-fit:cover;
+      transition:transform .7s cubic-bezier(.16,1,.3,1);
+      display:block;
+    }
+    .pcard:hover .pcard-img img { transform:scale(1.06); }
+
+    .pcard-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to top, rgba(26,26,26,.85) 0%, transparent 50%);
+      z-index:1;
+      opacity:0; transition:opacity .3s;
+    }
+    .pcard:hover .pcard-overlay { opacity:1; }
+
+    .pcard-meta {
+      padding:20px 24px 24px;
+      background:var(--cream);
+      display:flex; justify-content:space-between; align-items:center;
+      border-top:1px solid var(--border-c);
+    }
+    .pcard-loc {
+      font-size:10px; font-weight:600; letter-spacing:.16em;
+      text-transform:uppercase; color:var(--red); margin-bottom:4px;
+    }
+    .pcard-name {
+      font-family:'Playfair Display',serif; font-size:18px;
+      font-weight:700; color:var(--dark);
+    }
+    .pcard-btn {
+      width:40px; height:40px; border:1.5px solid var(--border-c);
+      border-radius:50%; display:flex; align-items:center; justify-content:center;
+      color:var(--mid); text-decoration:none; font-size:16px;
+      transition:background .25s, border-color .25s, color .25s, transform .25s;
+      flex-shrink:0;
+    }
+    .pcard:hover .pcard-btn { background:var(--red); border-color:var(--red); color:#fff; transform:rotate(45deg); }
+
+    /* ── PROCESS ── */
+    #process { background:var(--dark); padding:140px 0; }
+    .proc-wrap { max-width:1280px; margin:0 auto; padding:0 52px; }
+    .proc-head { margin-bottom:88px; }
+
+    .proc-list { display:flex; flex-direction:column; gap:0; }
+    .proc-item {
+      display:grid; grid-template-columns:72px 1fr 1fr;
+      gap:0 48px; padding:40px 0;
+      border-bottom:1px solid var(--border-d);
+      align-items:center;
+      transition:background .3s;
+    }
+    .proc-item:first-child { border-top:1px solid var(--border-d); }
+    .proc-item:hover { padding-left:12px; }
+
+    .proc-n {
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:52px; letter-spacing:-.04em; line-height:1;
+      color:rgba(245,240,232,.12);
+      transition:color .3s;
+    }
+    .proc-item:hover .proc-n { color:var(--red); }
+
+    .proc-title {
+      font-size:22px; font-weight:700; color:var(--cream);
+      font-family:'Playfair Display',serif;
+    }
+    .proc-desc { font-size:14px; font-weight:300; color:rgba(245,240,232,.4); line-height:1.7; }
+
+    /* ── TESTIMONIAL ── */
+    #testimonial {
+      background:var(--red); padding:120px 52px;
+      display:flex; align-items:center; justify-content:center;
+      text-align:center; overflow:hidden; position:relative;
+    }
+    .testi-bg {
+      position:absolute; inset:0;
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:400px; line-height:1; letter-spacing:-.1em;
+      color:rgba(0,0,0,.08); display:flex; align-items:center;
+      justify-content:center; user-select:none; pointer-events:none;
+    }
+    .testi-inner { position:relative; z-index:1; max-width:800px; }
+    .testi-quote {
+      font-family:'Playfair Display',serif;
+      font-size:clamp(28px,3.5vw,48px); font-weight:400; font-style:italic;
+      color:#fff; line-height:1.35; margin-bottom:40px; letter-spacing:-.01em;
+    }
+    .testi-quote strong { font-weight:900; font-style:normal; }
+    .testi-author { font-size:12px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.65); }
+
+    /* ── CONTACT ── */
+    #contact { background:var(--cream); padding:140px 0; }
+    .cont-wrap { max-width:1280px; margin:0 auto; padding:0 52px; }
+    .cont-grid { display:grid; grid-template-columns:5fr 7fr; gap:88px; align-items:start; }
+
+    .cont-left {}
+    .cont-details { margin-top:52px; }
+    .cont-item {
+      padding:24px 0; border-bottom:1px solid var(--border-c);
+      display:grid; grid-template-columns:100px 1fr;
+    }
+    .cont-item:first-child { border-top:1px solid var(--border-c); }
+    .cont-item-lbl { font-size:10px; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:var(--red); padding-top:3px; }
+    .cont-item-val { font-size:15px; font-weight:400; color:var(--dark); }
+
+    /* Form */
+    .form-row2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .form-grp { display:flex; flex-direction:column; gap:7px; }
+    .form-grp.full { grid-column:span 2; }
+    .form-grp label { font-size:10px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--mid); }
+    .form-grp input,
+    .form-grp select,
+    .form-grp textarea {
+      background:#ede8df; border:1.5px solid transparent;
+      color:var(--dark); font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:14px; font-weight:400;
+      padding:14px 18px; outline:none;
+      transition:border-color .2s, background .2s;
+      resize:none; -webkit-appearance:none; border-radius:2px; width:100%;
+    }
+    .form-grp input:focus,
+    .form-grp select:focus,
+    .form-grp textarea:focus { border-color:var(--red); background:var(--cream); }
+    .form-grp input::placeholder,
+    .form-grp textarea::placeholder { color:rgba(107,101,96,.5); }
+    select option { background:var(--cream); }
+
+    .btn-submit2 {
+      display:inline-flex; align-items:center; gap:14px;
+      background:var(--dark); color:var(--cream);
+      padding:18px 44px; font-family:'Plus Jakarta Sans',sans-serif;
+      font-size:13px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+      cursor:none; border:none; border-radius:2px;
+      transition:background .3s, transform .25s, box-shadow .25s;
+      margin-top:8px;
+    }
+    .btn-submit2:hover { background:var(--red); transform:scale(1.02); box-shadow:0 10px 32px rgba(232,66,10,.28); }
+
+    /* ── FOOTER ── */
+    footer {
+      background:var(--dark); padding:80px 52px 40px;
+      border-top:1px solid var(--border-d);
+    }
+    .foot-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:72px; }
+    .foot-logo {
+      font-family:'Playfair Display',serif; font-weight:900;
+      font-size:42px; letter-spacing:-.03em; color:var(--cream);
+      line-height:1;
+    }
+    .foot-logo em { color:var(--red); font-style:normal; }
+    .foot-tagline { font-size:13px; font-weight:300; color:rgba(245,240,232,.4); margin-top:12px; max-width:28ch; line-height:1.6; }
+    .foot-cols { display:flex; gap:72px; }
+    .foot-col h5 { font-size:10px; font-weight:600; letter-spacing:.2em; text-transform:uppercase; color:rgba(245,240,232,.3); margin-bottom:20px; }
+    .foot-col ul { list-style:none; }
+    .foot-col li { margin-bottom:11px; }
+    .foot-col a { font-size:14px; font-weight:300; color:rgba(245,240,232,.55); text-decoration:none; transition:color .2s; }
+    .foot-col a:hover { color:var(--cream); }
+    .foot-bottom { display:flex; justify-content:space-between; align-items:center; padding-top:32px; border-top:1px solid var(--border-d); }
+    .foot-copy { font-size:12px; color:rgba(245,240,232,.3); }
+    .foot-legal { display:flex; gap:24px; }
+    .foot-legal a { font-size:12px; color:rgba(245,240,232,.3); text-decoration:none; transition:color .2s; }
+    .foot-legal a:hover { color:rgba(245,240,232,.7); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1100px){
+      #hero { grid-template-columns:1fr; }
+      .hero-right { display:none; }
+      .hero-left { padding:120px 40px 100px; justify-content:center; }
+      .about-top { grid-template-columns:1fr; gap:40px; }
+      .about-features { grid-template-columns:repeat(2,1fr); }
+      .numbers-grid { grid-template-columns:repeat(2,1fr); }
+      .num-cell:nth-child(2){ border-right:none; }
+      .srv-grid { grid-template-columns:repeat(2,1fr); }
+      .port-bento { grid-template-columns:1fr 1fr; }
+      .pcard-1,.pcard-2,.pcard-3,.pcard-4,.pcard-5 { grid-column:span 1; grid-row:auto; }
+      .pcard-1 .pcard-img,.pcard-2 .pcard-img { aspect-ratio:16/10; }
+      .proc-item { grid-template-columns:56px 1fr; }
+      .proc-desc { display:none; }
+      .cont-grid { grid-template-columns:1fr; gap:56px; }
+    }
+    @media(max-width:768px){
+      nav { padding:20px 24px; }
+      nav.scrolled { padding:14px 24px; }
+      .nav-links { display:none; }
+      .hero-left { padding:100px 24px 88px; }
+      .about-wrap,.srv-wrap,.port-wrap,.proc-wrap,.cont-wrap { padding:0 24px; }
+      footer { padding:60px 24px 32px; }
+      .about-features { grid-template-columns:1fr; }
+      .numbers-grid { grid-template-columns:repeat(2,1fr); }
+      .srv-grid { grid-template-columns:1fr; }
+      .port-bento { grid-template-columns:1fr; }
+      .port-counter { display:none; }
+      .foot-top { flex-direction:column; gap:48px; }
+      .foot-cols { flex-direction:column; gap:40px; }
+      .foot-bottom { flex-direction:column; gap:16px; text-align:center; }
+      .form-row2 { grid-template-columns:1fr; }
+      .form-grp.full { grid-column:span 1; }
+      .testimonial { padding:80px 24px; }
+      #testimonial { padding:80px 24px; }
+    }
+    @media(prefers-reduced-motion:reduce){
+      .reveal{opacity:1;transform:none;transition:none;}
+      .marquee-track{animation:none;}
+      .scroll-line::after{animation:none;}
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#" class="nav-logo">Pierre<em>.</em>Atelier</a>
+    <ul class="nav-links">
+      <li><a href="#about">La société</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#portfolio">Réalisations</a></li>
+      <li><a href="#process">Méthode</a></li>
+    </ul>
+    <a href="#contact" class="nav-pill">Nous contacter</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <div class="hero-tag reveal">
+        <div class="hero-tag-dot"></div>
+        <span>Contractant général — Paris & Île-de-France</span>
+      </div>
+      <h1 class="hero-h1 display reveal d1">
+        <span class="line"><span>L'art de</span></span>
+        <span class="line"><span>rénover <em class="word-red">l'exception</em></span></span>
+      </h1>
+      <p class="hero-desc reveal d2">
+        Appartements haussmanniens, résidences de prestige — Pierre Atelier orchestre chaque projet avec la rigueur et le raffinement qu'impose le haut de gamme parisien.
+      </p>
+      <div class="hero-actions reveal d3">
+        <a href="#contact" class="btn-fill">
+          Démarrer un projet
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </a>
+        <a href="#portfolio" class="btn-outline">Voir les réalisations</a>
+      </div>
+      <div class="hero-scroll">
+        <div class="scroll-line"></div>
+        <span>Défiler</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <img
+        src="https://images.pexels.com/photos/33685861/pexels-photo-33685861.jpeg?auto=compress&cs=tinysrgb&w=1400"
+        alt="Intérieur luxueux marbre et bois"
+        loading="eager"
+      />
+    </div>
+    <div class="hero-bignum">28</div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Rénovation Luxe</span><span class="sep">✦</span>
+      <span>Appartements Haussmanniens</span><span class="sep">✦</span>
+      <span>Clef en Main</span><span class="sep">✦</span>
+      <span>Menuiserie Sur Mesure</span><span class="sep">✦</span>
+      <span>Marbre & Pierres Naturelles</span><span class="sep">✦</span>
+      <span>Éclairage Architectural</span><span class="sep">✦</span>
+      <span>Domotique & Smart Home</span><span class="sep">✦</span>
+      <span>Paris & Île-de-France</span><span class="sep">✦</span>
+      <span>Rénovation Luxe</span><span class="sep">✦</span>
+      <span>Appartements Haussmanniens</span><span class="sep">✦</span>
+      <span>Clef en Main</span><span class="sep">✦</span>
+      <span>Menuiserie Sur Mesure</span><span class="sep">✦</span>
+      <span>Marbre & Pierres Naturelles</span><span class="sep">✦</span>
+      <span>Éclairage Architectural</span><span class="sep">✦</span>
+      <span>Domotique & Smart Home</span><span class="sep">✦</span>
+      <span>Paris & Île-de-France</span><span class="sep">✦</span>
+    </div>
+  </div>
+
+  <!-- NUMBERS -->
+  <section id="numbers">
+    <div class="numbers-grid">
+      <div class="num-cell reveal">
+        <div class="num-bg">14</div>
+        <div class="num-value" data-target="14">14<em>+</em></div>
+        <div class="num-label">Années d'expertise</div>
+      </div>
+      <div class="num-cell reveal d1">
+        <div class="num-bg">280</div>
+        <div class="num-value" data-target="280">280<em>+</em></div>
+        <div class="num-label">Projets livrés</div>
+      </div>
+      <div class="num-cell reveal d2">
+        <div class="num-bg">98</div>
+        <div class="num-value" data-target="98">98<em>%</em></div>
+        <div class="num-label">Clients satisfaits</div>
+      </div>
+      <div class="num-cell reveal d3">
+        <div class="num-bg">48</div>
+        <div class="num-value" data-target="48">48<em>h</em></div>
+        <div class="num-label">Délai de réponse</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-wrap">
+      <div class="about-top">
+        <div>
+          <div class="tag-line reveal">
+            <div class="bar"></div>
+            <span class="label" style="color:var(--mid)">La société</span>
+          </div>
+          <h2 class="h2-display display reveal d1">
+            Une approche<br><em class="display-italic" style="color:var(--red)">sur mesure</em>
+          </h2>
+        </div>
+        <div class="about-right reveal d2">
+          <p>Chaque intérieur raconte une histoire. Pierre Atelier en assure la mise en œuvre avec la précision d'un atelier et la vision d'un architecte.</p>
+          <p><strong>Coordination intégrale des corps d'état</strong>, sélection rigoureuse des matériaux et des artisans — nous créons les conditions d'un résultat irréprochable.</p>
+          <a href="#contact" class="btn-outline" style="display:inline-flex; margin-top:12px;">Discuter de votre projet</a>
+        </div>
+      </div>
+
+      <div class="about-features reveal">
+        <div class="feat">
+          <div class="feat-num">01</div>
+          <div class="feat-icon">
+            <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="feat-title">Maîtrise du détail</div>
+          <div class="feat-desc">Un joint de marbre affleurant, une menuiserie parfaitement intégrée — c'est dans l'invisible que se joue la qualité.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-num">02</div>
+          <div class="feat-icon">
+            <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          </div>
+          <div class="feat-title">Interlocuteur unique</div>
+          <div class="feat-desc">Structure, fluides, menuiserie, revêtements, domotique — coordination complète pour une rénovation sans friction.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-num">03</div>
+          <div class="feat-icon">
+            <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="feat-title">Matériaux d'exception</div>
+          <div class="feat-desc">Gessi, Dornbracht, Flos, Apparatus, Mutina — chaque choix engage la pérennité du projet.</div>
+        </div>
+        <div class="feat">
+          <div class="feat-num">04</div>
+          <div class="feat-icon">
+            <svg width="20" height="20" fill="none" stroke="white" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          </div>
+          <div class="feat-title">Rigueur & transparence</div>
+          <div class="feat-desc">Planning structuré, comptes rendus réguliers — notre méthode garantit le respect de chaque engagement.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="srv-wrap">
+      <div class="srv-head">
+        <div>
+          <div class="tag-line reveal" style="margin-bottom:16px;">
+            <div class="bar"></div>
+            <span class="label label-light">Nos savoir-faire</span>
+          </div>
+          <h2 class="h2-display display h2-light reveal d1">Nos <em class="display-italic" style="color:var(--red)">services</em></h2>
+        </div>
+        <a href="#contact" class="btn-outline reveal d2" style="border-color:var(--border-d);color:rgba(245,240,232,.5); align-self:flex-end;">
+          Échanger sur votre projet →
+        </a>
+      </div>
+
+      <div class="srv-grid">
+        <div class="srv-card reveal">
+          <div class="srv-idx">01</div>
+          <div class="srv-name">Rénovation d'appartement</div>
+          <div class="srv-desc">Haussmannien, contemporain ou atypique — transformation complète de la structure aux finitions les plus exigeantes.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+        <div class="srv-card reveal d1">
+          <div class="srv-idx">02</div>
+          <div class="srv-name">Cuisine sur mesure</div>
+          <div class="srv-desc">Chêne massif ou laque, plans en pierre naturelle, équipements de référence — chaque cuisine dessinée comme une pièce d'architecture.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+        <div class="srv-card reveal d2">
+          <div class="srv-idx">03</div>
+          <div class="srv-name">Salle de bain d'exception</div>
+          <div class="srv-desc">Marbre sélectionné, robinetterie Gessi ou THG Paris, plomberie intégralement encastrée — l'espace bain réinventé.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+        <div class="srv-card reveal d1">
+          <div class="srv-idx">04</div>
+          <div class="srv-name">Menuiserie & agencement</div>
+          <div class="srv-desc">Bibliothèques, dressings, boiseries — chêne, noyer ou laque, réalisés en atelier avec une précision irréprochable.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+        <div class="srv-card reveal d2">
+          <div class="srv-idx">05</div>
+          <div class="srv-name">Marbrerie & pierre naturelle</div>
+          <div class="srv-desc">Carrare, Calacatta, travertin, onyx — chaque plaque sélectionnée pour ses veines et sa luminosité.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+        <div class="srv-card reveal d3">
+          <div class="srv-idx">06</div>
+          <div class="srv-name">Éclairage architectural</div>
+          <div class="srv-desc">Conception lumière sur mesure — Flos, Vibia, DCW Éditions — pilotée par des systèmes domotiques.</div>
+          <div class="srv-arrow">Découvrir <span>→</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio">
+    <div class="port-wrap">
+      <div class="port-head">
+        <div>
+          <div class="tag-line reveal" style="margin-bottom:16px;">
+            <div class="bar"></div>
+            <span class="label" style="color:var(--mid)">Portfolio</span>
+          </div>
+          <h2 class="h2-display display reveal d1">Nos <em class="display-italic" style="color:var(--red)">réalisations</em></h2>
+        </div>
+        <div class="reveal d2">
+          <div class="port-counter">28</div>
+          <a href="#" class="btn-outline" style="display:inline-flex;margin-top:8px;">Tout voir →</a>
+        </div>
+      </div>
+
+      <div class="port-bento">
+        <div class="pcard pcard-1 reveal">
+          <div class="pcard-img">
+            <img src="https://images.pexels.com/photos/13722891/pexels-photo-13722891.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Cuisine contemporaine" loading="lazy"/>
+            <div class="pcard-overlay"></div>
+          </div>
+          <div class="pcard-meta">
+            <div><div class="pcard-loc">Appartement · Paris 16e</div><div class="pcard-name">Cuisine contemporaine & îlot marbre</div></div>
+            <a href="#" class="pcard-btn">↗</a>
+          </div>
+        </div>
+
+        <div class="pcard pcard-2 reveal d1">
+          <div class="pcard-img">
+            <img src="https://images.pexels.com/photos/33599113/pexels-photo-33599113.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Salle de bain marbre" loading="lazy"/>
+            <div class="pcard-overlay"></div>
+          </div>
+          <div class="pcard-meta">
+            <div><div class="pcard-loc">Salle de bain · Paris 6e</div><div class="pcard-name">Marbre & double vasque</div></div>
+            <a href="#" class="pcard-btn">↗</a>
+          </div>
+        </div>
+
+        <div class="pcard pcard-3 reveal d1">
+          <div class="pcard-img">
+            <img src="https://images.pexels.com/photos/33685863/pexels-photo-33685863.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Escalier marbre bois" loading="lazy"/>
+            <div class="pcard-overlay"></div>
+          </div>
+          <div class="pcard-meta">
+            <div><div class="pcard-loc">Hôtel particulier · Paris 7e</div><div class="pcard-name">Escalier & hall d'entrée</div></div>
+            <a href="#" class="pcard-btn">↗</a>
+          </div>
+        </div>
+
+        <div class="pcard pcard-4 reveal d2">
+          <div class="pcard-img">
+            <img src="https://images.pexels.com/photos/33685860/pexels-photo-33685860.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Salon marbre" loading="lazy"/>
+            <div class="pcard-overlay"></div>
+          </div>
+          <div class="pcard-meta">
+            <div><div class="pcard-loc">Appartement · Paris Louvre</div><div class="pcard-name">Salon bibliothèque sur mesure</div></div>
+            <a href="#" class="pcard-btn">↗</a>
+          </div>
+        </div>
+
+        <div class="pcard pcard-5 reveal d3">
+          <div class="pcard-img">
+            <img src="https://images.pexels.com/photos/33685861/pexels-photo-33685861.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Intérieur marbre bois" loading="lazy"/>
+            <div class="pcard-overlay"></div>
+          </div>
+          <div class="pcard-meta">
+            <div><div class="pcard-loc">Appartement · Paris 8e</div><div class="pcard-name">Boiseries chêne & parquet point de Hongrie</div></div>
+            <a href="#" class="pcard-btn">↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="proc-wrap">
+      <div class="proc-head">
+        <div class="tag-line reveal" style="margin-bottom:16px;">
+          <div class="bar"></div>
+          <span class="label label-light">Notre méthode</span>
+        </div>
+        <h2 class="h2-display display h2-light reveal d1">La rigueur comme <em class="display-italic" style="color:var(--red)">signature</em></h2>
+      </div>
+      <div class="proc-list">
+        <div class="proc-item reveal">
+          <div class="proc-n">01</div>
+          <div class="proc-title">Rencontre</div>
+          <p class="proc-desc">Visite du lieu, compréhension de votre vision, analyse des contraintes techniques et architecturales.</p>
+        </div>
+        <div class="proc-item reveal d1">
+          <div class="proc-n">02</div>
+          <div class="proc-title">Étude & chiffrage</div>
+          <p class="proc-desc">Proposition structurée, périmètre défini avec précision, engagements clairs sur les délais et les prestations.</p>
+        </div>
+        <div class="proc-item reveal d2">
+          <div class="proc-n">03</div>
+          <div class="proc-title">Conception</div>
+          <p class="proc-desc">Sélection des matériaux, plans techniques, coordination des intervenants — chaque décision prise en amont.</p>
+        </div>
+        <div class="proc-item reveal d1">
+          <div class="proc-n">04</div>
+          <div class="proc-title">Réalisation</div>
+          <p class="proc-desc">Pilotage quotidien du chantier, comptes rendus photographiques, ajustements en temps réel.</p>
+        </div>
+        <div class="proc-item reveal d2">
+          <div class="proc-n">05</div>
+          <div class="proc-title">Livraison</div>
+          <p class="proc-desc">Réception contradictoire, levée des réserves, nettoyage fin de chantier — votre intérieur, prêt à vivre.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section id="testimonial">
+    <div class="testi-bg">"</div>
+    <div class="testi-inner reveal">
+      <blockquote class="testi-quote">
+        « Pierre Atelier a transformé notre appartement haussmannien en un espace d'une <strong>élégance absolue</strong>. Chaque détail témoigne d'une maîtrise rare et d'un engagement total. »
+      </blockquote>
+      <div class="testi-author">Charlotte M. — Paris 16e · Rénovation complète 280 m²</div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="cont-wrap">
+      <div class="tag-line reveal" style="margin-bottom:16px;">
+        <div class="bar"></div>
+        <span class="label" style="color:var(--mid)">Contact</span>
+      </div>
+      <h2 class="h2-display display reveal d1" style="margin-bottom:72px;">Parlons de votre <em class="display-italic" style="color:var(--red)">projet</em></h2>
+
+      <div class="cont-grid">
+        <div class="cont-left reveal">
+          <p style="font-size:16px;font-weight:300;color:var(--mid);line-height:1.8;max-width:38ch;">
+            Chaque projet commence par une conversation. Partagez-nous votre vision — nous vous répondons sous <strong style="color:var(--dark);">48 heures</strong> avec une analyse personnalisée.
+          </p>
+          <div class="cont-details">
+            <div class="cont-item">
+              <div class="cont-item-lbl">Adresse</div>
+              <div class="cont-item-val">24 avenue Montaigne<br>75008 Paris</div>
+            </div>
+            <div class="cont-item">
+              <div class="cont-item-lbl">Téléphone</div>
+              <div class="cont-item-val">+33 (0)1 47 00 00 00</div>
+            </div>
+            <div class="cont-item">
+              <div class="cont-item-lbl">Horaires</div>
+              <div class="cont-item-val">Lun–Ven, 8h – 18h</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal d1">
+          <div class="form-row2">
+            <div class="form-grp"><label>Prénom</label><input type="text" placeholder="Jean"/></div>
+            <div class="form-grp"><label>Nom</label><input type="text" placeholder="Dupont"/></div>
+          </div>
+          <div class="form-row2">
+            <div class="form-grp"><label>Email</label><input type="email" placeholder="jean@exemple.fr"/></div>
+            <div class="form-grp"><label>Téléphone</label><input type="tel" placeholder="+33 6 00 00 00 00"/></div>
+          </div>
+          <div class="form-row2" style="margin-bottom:16px">
+            <div class="form-grp full">
+              <label>Type de projet</label>
+              <select>
+                <option value="">Sélectionner...</option>
+                <option>Rénovation appartement</option>
+                <option>Rénovation boutique</option>
+                <option>Rénovation bureaux</option>
+                <option>Autre</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row2">
+            <div class="form-grp full">
+              <label>Votre projet</label>
+              <textarea rows="5" placeholder="Décrivez votre projet, sa localisation, la surface approximative..."></textarea>
+            </div>
+          </div>
+          <button class="btn-submit2">
+            Envoyer ma demande
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo">Pierre<em>.</em>Atelier</div>
+        <p class="foot-tagline">Contractant général spécialisé en rénovation luxe à Paris & Île-de-France.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Navigation</h5>
+          <ul>
+            <li><a href="#about">La société</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#portfolio">Réalisations</a></li>
+            <li><a href="#process">Méthode</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h5>Expertise</h5>
+          <ul>
+            <li><a href="#">Marbrerie Paris</a></li>
+            <li><a href="#">Menuiserie sur mesure</a></li>
+            <li><a href="#">Éclairage architectural</a></li>
+            <li><a href="#">Salle de bain luxe</a></li>
+            <li><a href="#">Domotique</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h5>Contact</h5>
+          <ul>
+            <li><a href="#">24 avenue Montaigne</a></li>
+            <li><a href="#">75008 Paris</a></li>
+            <li><a href="#">+33 (0)1 47 00 00 00</a></li>
+            <li><a href="#">Instagram</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div class="foot-copy">© 2026 Pierre Atelier. Tous droits réservés.</div>
+      <div class="foot-legal">
+        <a href="#">Mentions légales</a>
+        <a href="#">Politique de confidentialité</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // CURSOR
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove',e=>{
+      mx=e.clientX;my=e.clientY;
+      cur.style.left=mx+'px';cur.style.top=my+'px';
+    });
+    (function loop(){ rx+=(mx-rx)*.1; ry+=(my-ry)*.1; ring.style.left=rx+'px';ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+
+    // dark section cursor
+    const darkSections=['#numbers','#services','#process','footer','#testimonial'];
+    const allDark = darkSections.map(s=>document.querySelector(s)).filter(Boolean);
+    const bodyIO = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting) document.body.classList.add('on-dark'); else document.body.classList.remove('on-dark'); });
+    },{threshold:.3});
+    allDark.forEach(el=>bodyIO.observe(el));
+
+    document.querySelectorAll('a,button,.srv-card,.pcard,.feat,.num-cell').forEach(el=>{
+      el.addEventListener('mouseenter',()=>document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave',()=>document.body.classList.remove('cursor-hover'));
+    });
+
+    // NAV
+    const nav=document.getElementById('navbar');
+    window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>50),{passive:true});
+
+    // REVEAL
+    const io=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+    },{threshold:.08,rootMargin:'0px 0px -28px 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+    window.addEventListener('load',()=>{
+      setTimeout(()=>document.querySelectorAll('#hero .reveal').forEach(el=>el.classList.add('in')),60);
+    });
+
+    // MAGNETIC
+    document.querySelectorAll('.btn-fill,.btn-submit2,.nav-pill').forEach(btn=>{
+      btn.addEventListener('mousemove',e=>{
+        const r=btn.getBoundingClientRect();
+        btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.1}px,${(e.clientY-r.top-r.height/2)*.1}px) scale(1.02)`;
+      });
+      btn.addEventListener('mouseleave',()=>btn.style.transform='');
+    });
+
+    // COUNTERS
+    const cio=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting) return;
+        const el=entry.target;
+        const tgt=parseInt(el.dataset.target);
+        const em=el.querySelector('em');
+        const sfx=em.textContent;
+        let cur=0;
+        const step=tgt/50;
+        const t=setInterval(()=>{
+          cur=Math.min(cur+step,tgt);
+          el.innerHTML=Math.round(cur)+'<em>'+sfx+'</em>';
+          if(cur>=tgt)clearInterval(t);
+        },16);
+        cio.unobserve(el);
+      });
+    },{threshold:.5});
+    document.querySelectorAll('.num-value').forEach(el=>cio.observe(el));
+
+    // PROC hover slide
+    document.querySelectorAll('.proc-item').forEach(item=>{
+      item.style.transition='padding-left .3s cubic-bezier(.16,1,.3,1)';
+    });
+  </script>
+</body>
+</html>
